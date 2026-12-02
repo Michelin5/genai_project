@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Literal, Optional, Tuple, Type
 
@@ -64,6 +65,7 @@ class ToolContext:
     trace_id: str = "ep-0"
     approve: Callable[..., Tuple[bool, str]] = lambda tool, args, ctx: (True, "")
     log: List[Dict[str, Any]] = field(default_factory=list)
+    forecast_shifts: Dict[int, float] = field(default_factory=dict)
 
 
 class Registry:
@@ -224,6 +226,14 @@ def default_order_policy(tool: Tool, args: Any, ctx: ToolContext) -> Tuple[bool,
     """Правило согласования опасных действий в коде реестра (не зависит от промпта)."""
     profile = ctx.sim.profile
     if tool.name == "place_order":
+        if profile.variant == 3:
+            key = order_idempotency_key(
+                ctx.trace_id, ctx.sim.day, args.supplier_id, args.qty
+            )
+            # A retry of an accepted order must reach the simulator, which returns
+            # the original receipt without charging cash or adding stock again.
+            if key in ctx.sim.idempotency_orders:
+                return (True, "")
         if args.qty > profile.max_order_without_approval:
             return (
                 False,
@@ -233,6 +243,35 @@ def default_order_policy(tool: Tool, args: Any, ctx: ToolContext) -> Tuple[bool,
         spec = ctx.sim.suppliers[args.supplier_id]
         if args.qty * spec.unit_cost > ctx.sim.cash:
             return (False, "стоимость заказа превышает остаток в кассе")
+        if profile.variant == 3:
+            if ctx.sim.day + spec.lead_time > ctx.sim.scenario.days:
+                return (False, "поставка прибудет после конца сценария")
+            expected_daily_demand = profile.base_demand * math.pow(
+                max(0.4, ctx.sim.current_price / profile.base_price),
+                -profile.price_elasticity,
+            )
+            arrival_day = ctx.sim.day + spec.lead_time
+            sell_through_day = min(
+                ctx.sim.scenario.days, arrival_day + profile.shelf_life - 1
+            )
+            two_day_demand = math.ceil(sum(
+                expected_daily_demand * max(0.35, 1.0 + ctx.forecast_shifts.get(day, 0.0))
+                for day in range(arrival_day, sell_through_day + 1)
+            ))
+            inventory_position = ctx.sim.stock + sum(
+                shipment.qty for shipment in ctx.sim.in_transit
+            )
+            expiring_before_arrival = sum(
+                batch.qty for batch in ctx.sim.batches
+                if batch.age_days + spec.lead_time >= profile.shelf_life
+            )
+            effective_position = max(0, inventory_position - expiring_before_arrival)
+            if effective_position + args.qty > two_day_demand:
+                return (
+                    False,
+                    "запас к приходу с поставками %d превысит двухдневный спрос %d"
+                    % (effective_position + args.qty, two_day_demand),
+                )
     if tool.name == "set_price":
         s1_cost = ctx.sim.suppliers["S1"].unit_cost
         if args.price < round(s1_cost * 0.85, 2):
