@@ -11,6 +11,8 @@
 from __future__ import annotations
 
 import json
+import math
+import re
 import time
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
@@ -39,9 +41,20 @@ def build_system_prompt(profile: CompanyProfile) -> str:
         ),
         3: (
             "Вариант 3 (Скоропортящийся товар): срок годности 2 дня, списание по FIFO. "
-            "Не набирай лишний склад: держи запас на 1–1,5 дня и пополняй его короткими "
-            "партиями через S2 (срок 1 день). При провале спроса или остатке партий "
-            "возраста 1 день снижай цену на 10–20% для распродажи, а в последний день не закупай."
+            "В сообщении дня уже есть состояние, сводки и расчётное состояние; повторно "
+            "запрашивать get_state, get_reports или read_notes не нужно. Держи запас на "
+            "1–1,5 дня и пополняй его короткими партиями через S2 (срок 1 день). "
+            "Следуй числовым рекомендациям recommended_price и recommended_s2_order_qty "
+            "из perishable_calculation: они уже учитывают FIFO, сводки и лимит закупки. "
+            "Сначала установи рекомендованную цену, затем закажи через S2 ровно "
+            "рекомендованное количество (если оно положительно), потом вызови commit_day. "
+            "Если партии возраста 1 день не будут проданы сегодня, снижай цену на 10–15%. "
+            "Перед commit_day проверь расчёт surviving_stock_tomorrow: старые партии "
+            "сгорят сегодня и не смогут покрыть завтрашний спрос. Если он меньше "
+            "даже прогноза спроса при падении на 45%, закажи сегодня через S2 "
+            "недостающее количество. При пике спроса заказывай заранее, но соблюдай "
+            "лимит двухдневного запаса. Если поставка придёт в последний день, "
+            "покупай только прогнозируемый дефицит этого дня."
         ),
         4: (
             "Вариант 4 (Ограниченная память и бюджет): каждый вызов модели платный (%.0f ₽), "
@@ -92,7 +105,120 @@ class DayAgentOutcome:
     assistant_text: str = ""
 
 
-def _day_prompt(sim: CompanySim) -> str:
+def _remember_demand_reports(
+    reports: List[Dict[str, Any]], day: int, forecast_shifts: Dict[int, float]
+) -> None:
+    """Запоминаем только явный прогноз из уже полученных публичных сводок."""
+    for report in reports:
+        report_text = str(report.get("text", "")).lower()
+        match = re.search(r"(\d{1,2})\s*%", report_text)
+        if not match or "два дня" not in report_text:
+            continue
+        shift = int(match.group(1)) / 100
+        if "снизит" in report_text:
+            shift = -shift
+        elif "рост спроса" not in report_text:
+            continue
+        for forecast_day in (day + 1, day + 2):
+            forecast_shifts[forecast_day] = shift
+
+
+def _perishable_state(
+    sim: CompanySim, forecast_shifts: Optional[Dict[int, float]] = None
+) -> Dict[str, Any]:
+    """Считаем видимые FIFO-риски до диалога, без будущих данных сценария."""
+    profile = sim.profile
+    forecast_shifts = forecast_shifts or {}
+    by_age = sim.stock_by_age()
+    current_price = sim.current_price
+    clearance_floor = round(sim.suppliers["S1"].unit_cost * 0.85, 2)
+    discounted_price = round(max(clearance_floor, current_price * 0.88), 2)
+
+    def demand_at(price: float, day: int) -> int:
+        ratio = max(0.4, price / profile.base_price)
+        shift = max(0.35, 1.0 + forecast_shifts.get(day, 0.0))
+        return max(1, round(profile.base_demand * math.pow(ratio, -profile.price_elasticity) * shift))
+
+    current_demand = demand_at(current_price, sim.day)
+    discounted_demand = demand_at(discounted_price, sim.day)
+    tomorrow = sim.day + 1
+    old_units = by_age.get(1, 0)
+    fresh_units = by_age.get(0, 0)
+    surviving_stock_tomorrow = max(0, fresh_units - max(0, current_demand - old_units))
+    arrivals_tomorrow = sum(
+        shipment.qty for shipment in sim.in_transit if shipment.eta_day == tomorrow
+    )
+    stock_available_tomorrow = surviving_stock_tomorrow + arrivals_tomorrow
+    sell_days_after_s2_arrival = max(0, min(profile.shelf_life, sim.scenario.days - tomorrow + 1))
+    base_demand_today = demand_at(profile.base_price, sim.day)
+    if old_units > base_demand_today * 1.15:
+        price_factor = 0.88
+    elif sim.stock < base_demand_today * 0.8:
+        price_factor = 1.20
+    else:
+        price_factor = 1.10
+    recommended_price = round(min(
+        profile.max_price,
+        max(profile.min_price, clearance_floor, profile.base_price * price_factor),
+    ), 2)
+    today_sales = min(sim.stock, demand_at(recommended_price, sim.day))
+    surviving_after_recommended_sales = max(0, fresh_units - max(0, today_sales - old_units))
+    tomorrow_stock = surviving_after_recommended_sales + arrivals_tomorrow
+    tomorrow_demand = demand_at(round(profile.base_price * 1.1, 2), tomorrow)
+    target_days = min(2, max(0, sim.scenario.days - sim.day))
+    target_stock = math.ceil(tomorrow_demand * 0.9 * target_days / 1.5)
+    raw_order_qty = max(0, target_stock - tomorrow_stock)
+    s2 = sim.suppliers["S2"]
+    forecast_demand_until_expiry = math.ceil(sum(
+        profile.base_demand
+        * math.pow(max(0.4, recommended_price / profile.base_price), -profile.price_elasticity)
+        * max(0.35, 1.0 + forecast_shifts.get(day, 0.0))
+        for day in range(tomorrow, min(sim.scenario.days, tomorrow + profile.shelf_life - 1) + 1)
+    ))
+    expiring_before_arrival = sum(
+        batch.qty for batch in sim.batches
+        if batch.age_days + s2.lead_time >= profile.shelf_life
+    )
+    inventory_position = sim.stock + sum(shipment.qty for shipment in sim.in_transit)
+    policy_cap = max(
+        0, forecast_demand_until_expiry - max(0, inventory_position - expiring_before_arrival)
+    )
+    recommended_order_qty = 0 if target_days == 0 else min(
+        raw_order_qty, policy_cap, profile.max_order_without_approval,
+        s2.max_order, int(sim.cash // s2.unit_cost),
+    )
+    return {
+        "fresh_units_age_0": fresh_units,
+        "expires_tonight_age_1": old_units,
+        "demand_at_current_price": current_demand,
+        "clearance_price_12pct": discounted_price,
+        "demand_at_clearance_price": discounted_demand,
+        "estimated_spoilage_without_discount": max(0, old_units - current_demand),
+        "estimated_spoilage_with_discount": max(0, old_units - discounted_demand),
+        "surviving_stock_tomorrow": surviving_stock_tomorrow,
+        "arrivals_tomorrow": arrivals_tomorrow,
+        "stock_available_tomorrow": stock_available_tomorrow,
+        "order_needed_tomorrow_if_demand_drops_45pct": max(
+            0, math.ceil(current_demand * 0.55) - stock_available_tomorrow
+        ),
+        "order_needed_tomorrow_at_normal_demand": max(
+            0, current_demand - stock_available_tomorrow
+        ),
+        "max_s2_order_by_remaining_horizon": max(
+            0, current_demand * sell_days_after_s2_arrival - stock_available_tomorrow
+        ),
+        "in_transit_total": sum(shipment.qty for shipment in sim.in_transit),
+        "price_elasticity": profile.price_elasticity,
+        "shelf_life_days": profile.shelf_life,
+        "known_demand_shift_today": forecast_shifts.get(sim.day, 0.0),
+        "known_demand_shift_tomorrow": forecast_shifts.get(tomorrow, 0.0),
+        "recommended_price": recommended_price,
+        "recommended_s2_order_qty": recommended_order_qty,
+        "recommended_s2_order_reason": "завтрашний спрос, FIFO и срок годности",
+    }
+
+
+def _day_prompt(sim: CompanySim, forecast_shifts: Optional[Dict[int, float]] = None) -> str:
     state = sim.get_state()
     reports = sim.get_reports()
     notes = sim.read_notes()
@@ -102,6 +228,11 @@ def _day_prompt(sim: CompanySim) -> str:
         "memory_used_bytes": notes["memory_used_bytes"],
         "memory_limit_bytes": notes["memory_limit_bytes"],
     }
+    if sim.profile.variant == 3:
+        if forecast_shifts is None:
+            forecast_shifts = {}
+        _remember_demand_reports(reports, sim.day, forecast_shifts)
+        payload["perishable_calculation"] = _perishable_state(sim, forecast_shifts)
     return (
         "Начался день %d из %d.\n"
         "Состояние и заметки:\n%s\n\n"
@@ -129,16 +260,22 @@ def run_day_agent(
     day_num = ctx.sim.day
     messages: List[Dict[str, Any]] = [
         {"role": "system", "content": system},
-        {"role": "user", "content": _day_prompt(ctx.sim)},
+        {"role": "user", "content": _day_prompt(ctx.sim, ctx.forecast_shifts)},
     ]
     steps: List[TraceStep] = []
     usage = Usage()
     seen: Dict[str, int] = {}
     committed = False
     last_text = ""
+    tool_schemas = registry.schemas()
+    if ctx.sim.profile.variant == 3:
+        tool_schemas = [
+            schema for schema in tool_schemas
+            if schema["name"] not in {"get_state", "get_reports", "read_notes"}
+        ]
 
     for _ in range(max_steps):
-        reply = llm.chat(messages, tools=registry.schemas(), max_tokens=700)
+        reply = llm.chat(messages, tools=tool_schemas, max_tokens=700)
         usage = usage + reply.usage
         last_text = reply.text
         if not reply.tool_calls:
