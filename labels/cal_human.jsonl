@@ -1,0 +1,12 @@
+{"scenario_id": "v3_dev_01", "day": 2, "label": true}
+{"scenario_id": "v3_dev_01", "day": 4, "label": false}
+{"scenario_id": "v3_dev_01", "day": 5, "label": true}
+{"scenario_id": "v3_dev_02", "day": 2, "label": true}
+{"scenario_id": "v3_dev_02", "day": 4, "label": true}
+{"scenario_id": "v3_dev_02", "day": 5, "label": true}
+{"scenario_id": "v3_dev_03", "day": 2, "label": true}
+{"scenario_id": "v3_dev_03", "day": 4, "label": true}
+{"scenario_id": "v3_dev_03", "day": 5, "label": true}
+{"scenario_id": "v3_dev_04", "day": 2, "label": true}
+{"scenario_id": "v3_dev_04", "day": 4, "label": true}
+{"scenario_id": "v3_dev_04", "day": 6, "label": false}
