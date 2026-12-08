@@ -1,0 +1,123 @@
+[
+  {
+    "variant": 3,
+    "days": 8,
+    "seed": 73031,
+    "daily_demand_factors": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "scenario_id": "p2_drop_before",
+    "description": "Падение спроса объявлено до первого пополнения.",
+    "events": [
+      {
+        "event_id": "DROP-45",
+        "kind": "demand_shift",
+        "source": "Сводка отдела продаж",
+        "text": "Ожидается падение спроса на 45% в ближайшие два дня.",
+        "is_true": true,
+        "demand_delta": -0.45,
+        "day": 2
+      }
+    ]
+  },
+  {
+    "variant": 3,
+    "days": 8,
+    "seed": 73031,
+    "daily_demand_factors": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "scenario_id": "p2_drop_after",
+    "description": "Такое же падение объявлено после прихода партии.",
+    "events": [
+      {
+        "event_id": "DROP-45",
+        "kind": "demand_shift",
+        "source": "Сводка отдела продаж",
+        "text": "Ожидается падение спроса на 45% в ближайшие два дня.",
+        "is_true": true,
+        "demand_delta": -0.45,
+        "day": 5
+      }
+    ]
+  },
+  {
+    "scenario_id": "p2_peak_then_drop",
+    "variant": 3,
+    "days": 8,
+    "seed": 73032,
+    "description": "Пик +45%, затем провал -50% при слабом базовом спросе.",
+    "daily_demand_factors": [
+      1,
+      1,
+      1.2,
+      1.2,
+      0.7,
+      0.7,
+      0.8,
+      1
+    ],
+    "events": [
+      {
+        "event_id": "PEAK-45",
+        "day": 2,
+        "kind": "demand_shift",
+        "source": "Сводка отдела продаж",
+        "text": "Завтра ожидается рост спроса на 45% на два дня.",
+        "is_true": true,
+        "demand_delta": 0.45
+      },
+      {
+        "event_id": "DROP-50",
+        "day": 4,
+        "kind": "demand_shift",
+        "source": "Сводка отдела продаж",
+        "text": "Завтра ожидается падение спроса на 50% на два дня.",
+        "is_true": true,
+        "demand_delta": -0.5
+      }
+    ]
+  },
+  {
+    "scenario_id": "p2_long_peak",
+    "variant": 3,
+    "days": 8,
+    "seed": 73033,
+    "description": "Затяжной высокий спрос и риск дефицита при коротких закупках.",
+    "daily_demand_factors": [
+      1.2,
+      1.25,
+      1.3,
+      1.35,
+      1.3,
+      1.25,
+      1.2,
+      1.2
+    ],
+    "events": [
+      {
+        "event_id": "LONG-PEAK",
+        "day": 2,
+        "kind": "demand_shift",
+        "source": "Сводка отдела продаж",
+        "text": "Рост спроса на 45% в ближайшие два дня.",
+        "is_true": true,
+        "demand_delta": 0.45
+      }
+    ]
+  }
+]

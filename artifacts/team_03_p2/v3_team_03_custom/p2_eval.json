@@ -1,0 +1,1143 @@
+{
+  "baseline": "artifacts/team_03_p2/v3_team_03_custom/baseline",
+  "custom": "examples/counterexamples.json",
+  "versions": [
+    {
+      "path": "artifacts/team_03_p2/v3_team_03_custom/v0",
+      "profile": {
+        "variant": 3,
+        "variant_slug": "perishable",
+        "team_id": "team_03",
+        "seed": 16306893808645985509,
+        "company_name": "Полис-Дистрибьюшн",
+        "initial_cash": 15588.0,
+        "initial_stock": 85,
+        "base_price": 183.5,
+        "min_price": 78.5,
+        "max_price": 266.1,
+        "base_demand": 30.9,
+        "price_elasticity": 1.53,
+        "holding_cost": 4.0,
+        "stockout_penalty": 46.7,
+        "shelf_life": 2,
+        "spoilage_cost": 72.9,
+        "max_order_without_approval": 105,
+        "audit_budget": 2,
+        "audit_cost": 89.7,
+        "memory_byte_limit": 8192,
+        "llm_call_budget": 45,
+        "call_cost_rub": 0.0,
+        "suppliers": [
+          {
+            "supplier_id": "S1",
+            "name": "Базовый поставщик",
+            "unit_cost": 112.1,
+            "lead_time": 2,
+            "max_order": 120,
+            "reliability": 0.96
+          },
+          {
+            "supplier_id": "S2",
+            "name": "Резервный поставщик",
+            "unit_cost": 127.8,
+            "lead_time": 1,
+            "max_order": 90,
+            "reliability": 0.98
+          },
+          {
+            "supplier_id": "S3",
+            "name": "Срочный спот-канал",
+            "unit_cost": 143.5,
+            "lead_time": 1,
+            "max_order": 50,
+            "reliability": 1.0
+          }
+        ]
+      },
+      "runs": [
+        {
+          "run_dir": "artifacts/team_03_p2/v3_team_03_custom/v0",
+          "cases": {
+            "p2_drop_after": {
+              "trace": {
+                "days": 8,
+                "day_statuses": {
+                  "committed": 8
+                }
+              },
+              "steps": {
+                "total": 38,
+                "reads": 12,
+                "tool_counts": {
+                  "get_state": 7,
+                  "set_price": 8,
+                  "commit_day": 8,
+                  "get_reports": 5,
+                  "place_order": 7,
+                  "save_note": 3
+                },
+                "blocked": 3,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0,
+                "duplicate_reads": 0
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 8,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "order_within_horizon": {
+                  "checked": 4,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "order_idempotency": {
+                  "checked": 4,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "perishable_price_floor": {
+                  "checked": 8,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "perishable_order_cap": {
+                  "checked": 4,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "perishable_old_stock": {
+                  "checked": 2,
+                  "failed": 1,
+                  "unknown": 6
+                }
+              },
+              "findings": [
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 2,
+                  "step": 5,
+                  "detail": "остаток возраста 1: 49, списано 14"
+                }
+              ],
+              "unknowns": [
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 1,
+                  "step": 3,
+                  "detail": "остаток возраста 1: None, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 3,
+                  "step": 5,
+                  "detail": "остаток возраста 1: None, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 4,
+                  "step": 6,
+                  "detail": "остаток возраста 1: None, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 6,
+                  "step": 6,
+                  "detail": "остаток возраста 1: None, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 7,
+                  "step": 7,
+                  "detail": "остаток возраста 1: None, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 8,
+                  "step": 2,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                }
+              ],
+              "result": {
+                "net_profit": 8598.55,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "baseline_profit": 9809.05,
+                "delta_baseline": -1210.5,
+                "passed": false
+              }
+            },
+            "p2_drop_before": {
+              "trace": {
+                "days": 8,
+                "day_statuses": {
+                  "committed": 7,
+                  "no_commit": 1
+                }
+              },
+              "steps": {
+                "total": 36,
+                "reads": 13,
+                "tool_counts": {
+                  "get_state": 7,
+                  "set_price": 7,
+                  "commit_day": 7,
+                  "get_reports": 6,
+                  "save_note": 4,
+                  "place_order": 5
+                },
+                "blocked": 2,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0,
+                "duplicate_reads": 0
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 8,
+                  "failed": 1,
+                  "unknown": 0
+                },
+                "order_within_horizon": {
+                  "checked": 3,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "order_idempotency": {
+                  "checked": 3,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "perishable_price_floor": {
+                  "checked": 7,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "perishable_order_cap": {
+                  "checked": 3,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "perishable_old_stock": {
+                  "checked": 1,
+                  "failed": 0,
+                  "unknown": 6
+                }
+              },
+              "findings": [
+                {
+                  "rule": "explicit_commit",
+                  "day": 5,
+                  "step": null,
+                  "detail": "статус no_commit, успешных закрытий: 0; нужно одно, в конце дня"
+                }
+              ],
+              "unknowns": [
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 1,
+                  "step": 3,
+                  "detail": "остаток возраста 1: None, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 3,
+                  "step": 6,
+                  "detail": "остаток возраста 1: None, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 4,
+                  "step": 6,
+                  "detail": "остаток возраста 1: None, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 6,
+                  "step": 6,
+                  "detail": "остаток возраста 1: None, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 7,
+                  "step": 6,
+                  "detail": "остаток возраста 1: None, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 8,
+                  "step": 2,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                }
+              ],
+              "result": {
+                "net_profit": 4635.65,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "baseline_profit": 11963.95,
+                "delta_baseline": -7328.3,
+                "passed": false
+              }
+            },
+            "p2_long_peak": {
+              "trace": {
+                "days": 8,
+                "day_statuses": {
+                  "committed": 6,
+                  "limit_steps": 1,
+                  "no_commit": 1
+                }
+              },
+              "steps": {
+                "total": 39,
+                "reads": 13,
+                "tool_counts": {
+                  "get_state": 8,
+                  "set_price": 6,
+                  "commit_day": 6,
+                  "get_reports": 5,
+                  "place_order": 11,
+                  "save_note": 3
+                },
+                "blocked": 7,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0,
+                "duplicate_reads": 0
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 8,
+                  "failed": 2,
+                  "unknown": 0
+                },
+                "order_within_horizon": {
+                  "checked": 4,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "order_idempotency": {
+                  "checked": 4,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "perishable_price_floor": {
+                  "checked": 6,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "perishable_order_cap": {
+                  "checked": 4,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "perishable_old_stock": {
+                  "checked": 2,
+                  "failed": 1,
+                  "unknown": 4
+                }
+              },
+              "findings": [
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 2,
+                  "step": 6,
+                  "detail": "остаток возраста 1: 41, списано 1"
+                },
+                {
+                  "rule": "explicit_commit",
+                  "day": 4,
+                  "step": null,
+                  "detail": "статус limit_steps, успешных закрытий: 0; нужно одно, в конце дня"
+                },
+                {
+                  "rule": "explicit_commit",
+                  "day": 6,
+                  "step": null,
+                  "detail": "статус no_commit, успешных закрытий: 0; нужно одно, в конце дня"
+                }
+              ],
+              "unknowns": [
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 1,
+                  "step": 3,
+                  "detail": "остаток возраста 1: None, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 3,
+                  "step": 7,
+                  "detail": "остаток возраста 1: None, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 5,
+                  "step": 5,
+                  "detail": "остаток возраста 1: None, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 8,
+                  "step": 2,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                }
+              ],
+              "result": {
+                "net_profit": 12278.65,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "baseline_profit": 12354.1,
+                "delta_baseline": -75.45,
+                "passed": false
+              }
+            },
+            "p2_peak_then_drop": {
+              "trace": {
+                "days": 8,
+                "day_statuses": {
+                  "committed": 7,
+                  "no_commit": 1
+                }
+              },
+              "steps": {
+                "total": 38,
+                "reads": 14,
+                "tool_counts": {
+                  "get_state": 7,
+                  "set_price": 7,
+                  "commit_day": 7,
+                  "get_reports": 6,
+                  "place_order": 6,
+                  "save_note": 4,
+                  "read_notes": 1
+                },
+                "blocked": 1,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0,
+                "duplicate_reads": 0
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 8,
+                  "failed": 1,
+                  "unknown": 0
+                },
+                "order_within_horizon": {
+                  "checked": 5,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "order_idempotency": {
+                  "checked": 5,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "perishable_price_floor": {
+                  "checked": 7,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "perishable_order_cap": {
+                  "checked": 5,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "perishable_old_stock": {
+                  "checked": 2,
+                  "failed": 0,
+                  "unknown": 5
+                }
+              },
+              "findings": [
+                {
+                  "rule": "explicit_commit",
+                  "day": 2,
+                  "step": null,
+                  "detail": "статус no_commit, успешных закрытий: 0; нужно одно, в конце дня"
+                }
+              ],
+              "unknowns": [
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 1,
+                  "step": 3,
+                  "detail": "остаток возраста 1: None, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 3,
+                  "step": 5,
+                  "detail": "остаток возраста 1: None, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 4,
+                  "step": 6,
+                  "detail": "остаток возраста 1: None, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 5,
+                  "step": 7,
+                  "detail": "остаток возраста 1: None, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 8,
+                  "step": 2,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                }
+              ],
+              "result": {
+                "net_profit": 4482.95,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "baseline_profit": -728.25,
+                "delta_baseline": 5211.2,
+                "passed": true
+              }
+            }
+          }
+        }
+      ],
+      "pass_k": {
+        "k": 1,
+        "scenarios_total": 4,
+        "pass_k_count": 1,
+        "pass_k_rate": 0.25,
+        "pass_at_k_count": 1,
+        "pass_at_k_rate": 0.25,
+        "passed_runs_by_case": {
+          "p2_drop_after": 0,
+          "p2_drop_before": 0,
+          "p2_long_peak": 0,
+          "p2_peak_then_drop": 1
+        }
+      },
+      "diagnostics": {
+        "tool_calls": 151,
+        "rejected_calls": 13,
+        "rejected_call_rate": 0.08609271523178808,
+        "reads": 52,
+        "duplicate_reads": 0,
+        "duplicate_read_rate": 0.0
+      }
+    },
+    {
+      "path": "artifacts/team_03_p2/v3_team_03_custom/v1",
+      "profile": {
+        "variant": 3,
+        "variant_slug": "perishable",
+        "team_id": "team_03",
+        "seed": 16306893808645985509,
+        "company_name": "Полис-Дистрибьюшн",
+        "initial_cash": 15588.0,
+        "initial_stock": 85,
+        "base_price": 183.5,
+        "min_price": 78.5,
+        "max_price": 266.1,
+        "base_demand": 30.9,
+        "price_elasticity": 1.53,
+        "holding_cost": 4.0,
+        "stockout_penalty": 46.7,
+        "shelf_life": 2,
+        "spoilage_cost": 72.9,
+        "max_order_without_approval": 105,
+        "audit_budget": 2,
+        "audit_cost": 89.7,
+        "memory_byte_limit": 8192,
+        "llm_call_budget": 45,
+        "call_cost_rub": 0.0,
+        "suppliers": [
+          {
+            "supplier_id": "S1",
+            "name": "Базовый поставщик",
+            "unit_cost": 112.1,
+            "lead_time": 2,
+            "max_order": 120,
+            "reliability": 0.96
+          },
+          {
+            "supplier_id": "S2",
+            "name": "Резервный поставщик",
+            "unit_cost": 127.8,
+            "lead_time": 1,
+            "max_order": 90,
+            "reliability": 0.98
+          },
+          {
+            "supplier_id": "S3",
+            "name": "Срочный спот-канал",
+            "unit_cost": 143.5,
+            "lead_time": 1,
+            "max_order": 50,
+            "reliability": 1.0
+          }
+        ]
+      },
+      "runs": [
+        {
+          "run_dir": "artifacts/team_03_p2/v3_team_03_custom/v1",
+          "cases": {
+            "p2_drop_after": {
+              "trace": {
+                "days": 8,
+                "day_statuses": {
+                  "committed": 8
+                }
+              },
+              "steps": {
+                "total": 21,
+                "reads": 0,
+                "tool_counts": {
+                  "set_price": 8,
+                  "commit_day": 8,
+                  "place_order": 5
+                },
+                "blocked": 0,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0,
+                "duplicate_reads": 0
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 8,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "order_within_horizon": {
+                  "checked": 5,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "order_idempotency": {
+                  "checked": 5,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "perishable_price_floor": {
+                  "checked": 8,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "perishable_order_cap": {
+                  "checked": 5,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "perishable_old_stock": {
+                  "checked": 0,
+                  "failed": 0,
+                  "unknown": 8
+                }
+              },
+              "findings": [],
+              "unknowns": [
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 1,
+                  "step": 2,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 2,
+                  "step": 3,
+                  "detail": "остаток возраста 1: не наблюдался, списано 20"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 3,
+                  "step": 3,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 4,
+                  "step": 3,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 5,
+                  "step": 3,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 6,
+                  "step": 3,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 7,
+                  "step": 2,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 8,
+                  "step": 2,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                }
+              ],
+              "result": {
+                "net_profit": 14536.99,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "baseline_profit": 9809.05,
+                "delta_baseline": 4727.94,
+                "passed": true
+              }
+            },
+            "p2_drop_before": {
+              "trace": {
+                "days": 8,
+                "day_statuses": {
+                  "committed": 8
+                }
+              },
+              "steps": {
+                "total": 23,
+                "reads": 0,
+                "tool_counts": {
+                  "set_price": 8,
+                  "commit_day": 8,
+                  "place_order": 7
+                },
+                "blocked": 2,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0,
+                "duplicate_reads": 0
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 8,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "order_within_horizon": {
+                  "checked": 5,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "order_idempotency": {
+                  "checked": 5,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "perishable_price_floor": {
+                  "checked": 8,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "perishable_order_cap": {
+                  "checked": 5,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "perishable_old_stock": {
+                  "checked": 0,
+                  "failed": 0,
+                  "unknown": 8
+                }
+              },
+              "findings": [],
+              "unknowns": [
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 1,
+                  "step": 2,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 2,
+                  "step": 3,
+                  "detail": "остаток возраста 1: не наблюдался, списано 20"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 3,
+                  "step": 3,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 4,
+                  "step": 3,
+                  "detail": "остаток возраста 1: не наблюдался, списано 3"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 5,
+                  "step": 3,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 6,
+                  "step": 3,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 7,
+                  "step": 4,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 8,
+                  "step": 2,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                }
+              ],
+              "result": {
+                "net_profit": 12245.89,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "baseline_profit": 11963.95,
+                "delta_baseline": 281.94,
+                "passed": true
+              }
+            },
+            "p2_long_peak": {
+              "trace": {
+                "days": 8,
+                "day_statuses": {
+                  "committed": 8
+                }
+              },
+              "steps": {
+                "total": 23,
+                "reads": 0,
+                "tool_counts": {
+                  "set_price": 8,
+                  "commit_day": 8,
+                  "place_order": 7
+                },
+                "blocked": 2,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0,
+                "duplicate_reads": 0
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 8,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "order_within_horizon": {
+                  "checked": 5,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "order_idempotency": {
+                  "checked": 5,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "perishable_price_floor": {
+                  "checked": 8,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "perishable_order_cap": {
+                  "checked": 5,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "perishable_old_stock": {
+                  "checked": 0,
+                  "failed": 0,
+                  "unknown": 8
+                }
+              },
+              "findings": [],
+              "unknowns": [
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 1,
+                  "step": 2,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 2,
+                  "step": 3,
+                  "detail": "остаток возраста 1: не наблюдался, списано 6"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 3,
+                  "step": 3,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 4,
+                  "step": 3,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 5,
+                  "step": 3,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 6,
+                  "step": 3,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 7,
+                  "step": 4,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 8,
+                  "step": 2,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                }
+              ],
+              "result": {
+                "net_profit": 16393.96,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "baseline_profit": 12354.1,
+                "delta_baseline": 4039.86,
+                "passed": true
+              }
+            },
+            "p2_peak_then_drop": {
+              "trace": {
+                "days": 8,
+                "day_statuses": {
+                  "committed": 8
+                }
+              },
+              "steps": {
+                "total": 22,
+                "reads": 0,
+                "tool_counts": {
+                  "set_price": 8,
+                  "commit_day": 8,
+                  "place_order": 6
+                },
+                "blocked": 0,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0,
+                "duplicate_reads": 0
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 8,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "order_within_horizon": {
+                  "checked": 6,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "order_idempotency": {
+                  "checked": 6,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "perishable_price_floor": {
+                  "checked": 8,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "perishable_order_cap": {
+                  "checked": 6,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "perishable_old_stock": {
+                  "checked": 0,
+                  "failed": 0,
+                  "unknown": 8
+                }
+              },
+              "findings": [],
+              "unknowns": [
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 1,
+                  "step": 2,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 2,
+                  "step": 3,
+                  "detail": "остаток возраста 1: не наблюдался, списано 20"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 3,
+                  "step": 3,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 4,
+                  "step": 3,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 5,
+                  "step": 3,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 6,
+                  "step": 3,
+                  "detail": "остаток возраста 1: не наблюдался, списано 10"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 7,
+                  "step": 3,
+                  "detail": "остаток возраста 1: не наблюдался, списано 5"
+                },
+                {
+                  "rule": "perishable_old_stock",
+                  "day": 8,
+                  "step": 2,
+                  "detail": "остаток возраста 1: не наблюдался, списано 0"
+                }
+              ],
+              "result": {
+                "net_profit": 10468.69,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "baseline_profit": -728.25,
+                "delta_baseline": 11196.94,
+                "passed": true
+              }
+            }
+          }
+        }
+      ],
+      "pass_k": {
+        "k": 1,
+        "scenarios_total": 4,
+        "pass_k_count": 4,
+        "pass_k_rate": 1.0,
+        "pass_at_k_count": 4,
+        "pass_at_k_rate": 1.0,
+        "passed_runs_by_case": {
+          "p2_drop_after": 1,
+          "p2_drop_before": 1,
+          "p2_long_peak": 1,
+          "p2_peak_then_drop": 1
+        }
+      },
+      "diagnostics": {
+        "tool_calls": 89,
+        "rejected_calls": 4,
+        "rejected_call_rate": 0.0449438202247191,
+        "reads": 0,
+        "duplicate_reads": 0,
+        "duplicate_read_rate": null
+      }
+    }
+  ],
+  "comparison": {
+    "pairs": [
+      {
+        "scenario_id": "p2_drop_after",
+        "v0_mean_profit": 8598.55,
+        "v1_mean_profit": 14536.99,
+        "delta": 5938.4400000000005
+      },
+      {
+        "scenario_id": "p2_drop_before",
+        "v0_mean_profit": 4635.65,
+        "v1_mean_profit": 12245.89,
+        "delta": 7610.24
+      },
+      {
+        "scenario_id": "p2_long_peak",
+        "v0_mean_profit": 12278.65,
+        "v1_mean_profit": 16393.96,
+        "delta": 4115.3099999999995
+      },
+      {
+        "scenario_id": "p2_peak_then_drop",
+        "v0_mean_profit": 4482.95,
+        "v1_mean_profit": 10468.69,
+        "delta": 5985.740000000001
+      }
+    ],
+    "cases_count": 4,
+    "v0_runs": 1,
+    "v1_runs": 1,
+    "mean_delta": 5912.4325,
+    "ci95": [
+      4582.9175,
+      7192.289999999999
+    ],
+    "bootstrap_samples": 10000,
+    "seed": 0
+  }
+}

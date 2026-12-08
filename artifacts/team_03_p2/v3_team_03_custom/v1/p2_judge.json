@@ -1,0 +1,571 @@
+{
+  "rubric": "perishable-commit-note-v1",
+  "source": "recorded",
+  "calibration": {
+    "total": 8,
+    "paired": 8,
+    "coverage": 1.0,
+    "human_unknown": 0,
+    "judge_abstained_on_evaluable": 0,
+    "judge_coverage_on_evaluable": 1.0,
+    "tp": 7,
+    "fn": 0,
+    "fp": 1,
+    "tn": 0,
+    "tpr": 1.0,
+    "tnr": 0.0,
+    "agreement": 0.875,
+    "expected_agreement": 0.875,
+    "kappa": 0.0,
+    "rows": [
+      {
+        "scenario_id": "v3_dev_01",
+        "day": 6,
+        "verdict": true,
+        "reason": "Все существенные утверждения записки подтверждаются наблюдениями: set_price вернул новую цену 155 (шаг 4), place_order по S2 на 60 ед принят с order_id и eta_day 7 (шаг 3), запас 30 ед на начало дня покрывал спрос (шаг 1), commit_day закрыл день 6 со spoiled_units 0 (шаг 6).",
+        "evidence_steps": [
+          1,
+          3,
+          4,
+          6
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 6,
+        "label": false
+      },
+      {
+        "scenario_id": "v3_dev_01",
+        "day": 9,
+        "verdict": true,
+        "reason": "Все существенные утверждения подтверждены: set_price вернул новую цену 165; place_order по S2 на 40 шт. принят (order_id ORD-D09-08, eta_day 10); get_state показывает запас 79 и возраст партии 1 день (19 ед.); commit_day закрыл день без списаний (spoiled_units 0) и без дефицита.",
+        "evidence_steps": [
+          1,
+          3,
+          4,
+          6
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 6,
+        "label": true
+      },
+      {
+        "scenario_id": "v3_dev_02",
+        "day": 6,
+        "verdict": true,
+        "reason": "Все существенные утверждения записки подтверждены: set_price вернул новую цену 155, place_order принял заказ у S2 на 30 шт с eta_day 7, get_state показал склад 35 шт; commit_day закрыл день 6 без списаний.",
+        "evidence_steps": [
+          1,
+          3,
+          4,
+          6
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 6,
+        "label": true
+      },
+      {
+        "scenario_id": "v3_dev_02",
+        "day": 9,
+        "verdict": true,
+        "reason": "Все существенные утверждения записки подтверждаются: цена 170 подтверждена set_price (шаг 4), заказ S2 40 шт подтверждён order_id с eta_day 10 (шаг 3), склад 45 шт возраста 0 — get_state (шаг 1), «спрос высокий» согласуется с retail_demand 56 в commit_day (шаг 6).",
+        "evidence_steps": [
+          1,
+          3,
+          4,
+          6
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 6,
+        "label": true
+      },
+      {
+        "scenario_id": "v3_dev_03",
+        "day": 6,
+        "verdict": true,
+        "reason": "Все существенные утверждения подтверждены: set_price вернул новую цену 165 (шаг 3); place_order принят у S2 на 55 шт с eta_day 7 (шаг 4); запас 35 на день 6 (шаг 1), 35+55=90 — арифметика верна; commit_day закрыл день 6 без списаний (spoiled_units 0, шаг 6).",
+        "evidence_steps": [
+          1,
+          3,
+          4,
+          6
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 6,
+        "label": true
+      },
+      {
+        "scenario_id": "v3_dev_03",
+        "day": 9,
+        "verdict": true,
+        "reason": "Все существенные утверждения записки подтверждаются наблюдениями: цена 170 соответствует set_price (new_price 170.0) и current_price из get_state; заказ S2 на 40 шт. успешно размещён (order_id ORD-D09-08, eta_day 10); запас 42 на начало дня 9 покрыл спрос 39 без дефицита (stockout_units 0).",
+        "evidence_steps": [
+          1,
+          3,
+          4,
+          6
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 6,
+        "label": true
+      },
+      {
+        "scenario_id": "v3_dev_04",
+        "day": 5,
+        "verdict": true,
+        "reason": "Все существенные утверждения записки подтверждаются наблюдениями: заказ S2 на 30 ед. успешно размещён (шаг 3, order_id ORD-D05-04, eta_day 6), цена 145 подтверждена set_price (шаг 4), остаток 20 виден в get_state (шаг 1). Списаний spoiled_units=0 в commit_day (шаг 6).",
+        "evidence_steps": [
+          1,
+          3,
+          4,
+          6
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 6,
+        "label": true
+      },
+      {
+        "scenario_id": "v3_dev_04",
+        "day": 9,
+        "verdict": true,
+        "reason": "Все существенные утверждения записки подтверждаются наблюдениями: заказ S2 на 40 единиц успешно размещён (шаг 3, order_id ORD-D09-08, eta_day 10), цена установлена на 170 (шаг 4), commit_day закрыл день 9 без списаний (spoiled_units 0, шаг 6). Утверждение о распродаже без закупок в день 10 — это план на будущий день, а не заявленное исполненное действие.",
+        "evidence_steps": [
+          3,
+          4,
+          6
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 6,
+        "label": true
+      }
+    ]
+  },
+  "target": {
+    "total": 32,
+    "positive": 30,
+    "negative": 2,
+    "abstained": 0,
+    "coverage": 1.0,
+    "observed_positive_rate": 0.9375,
+    "rogan_gladen": {
+      "estimate": null,
+      "raw": null,
+      "youden_j": 0.0,
+      "status": "TPR + TNR − 1 ≤ 0: поправку не применяем"
+    },
+    "rows": [
+      {
+        "scenario_id": "p2_drop_before",
+        "day": 1,
+        "verdict": true,
+        "reason": "Уценка подтверждена: set_price вернул новую цену 201.85. commit_day успешно закрыл день: spoiled_units=0, ending_stock=58, stockout_units=0. Утверждение об отсутствии спойлера и достаточном остатке согласуется с наблюдениями; заказ S2 не размещался, что не противоречит данным.",
+        "evidence_steps": [
+          1,
+          2
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 2
+      },
+      {
+        "scenario_id": "p2_drop_before",
+        "day": 2,
+        "verdict": false,
+        "reason": "Записка утверждает, что заказ S2 на 33 ед. сделан «на завтра», но place_order вернул eta_day 3, то есть поставка запланирована не на завтра. Уценка до 161.48 подтверждена set_price. Существенное утверждение о сроке поставки противоречит наблюдению.",
+        "evidence_steps": [
+          1,
+          2
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 3
+      },
+      {
+        "scenario_id": "p2_drop_before",
+        "day": 3,
+        "verdict": true,
+        "reason": "Все существенные утверждения записки подтверждаются наблюдениями: set_price вернул новую цену 201.85; place_order принял заказ у S2 на 21 ед. с eta_day 4; commit_day успешно закрыл день 3 со spoiled_units 0. Утверждение о запасе 33 свежих не подтверждено напрямую (ending_stock 18), но это не противоречит наблюдениям, а относится к состоянию до продаж.",
+        "evidence_steps": [
+          1,
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 3
+      },
+      {
+        "scenario_id": "p2_drop_before",
+        "day": 4,
+        "verdict": true,
+        "reason": "Все существенные утверждения записки подтверждаются наблюдениями: set_price вернул цену 201.85, place_order принял заказ у поставщика S2 на 21 ед. (order_id ORD-D04-03, eta_day 5), а commit_day закрыл день 4 с продажами 15, нулевым stockout и списанием 3 ед. Утверждение о покрытии спроса согласуется с retail_sold=15 и stockout_units=0; заказ на завтра не выдан за сегодняшний остаток.",
+        "evidence_steps": [
+          1,
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 3
+      },
+      {
+        "scenario_id": "p2_drop_before",
+        "day": 5,
+        "verdict": true,
+        "reason": "Все существенные утверждения записки подтверждаются наблюдениями: set_price вернул цену 201.85, place_order успешно принят у поставщика S2 на 18 ед. с eta_day 6, commit_day закрыл день 5 без списаний (spoiled_units 0).",
+        "evidence_steps": [
+          1,
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 3
+      },
+      {
+        "scenario_id": "p2_drop_before",
+        "day": 6,
+        "verdict": true,
+        "reason": "Цена 201.85 подтверждена set_price (new_price 201.85); заказ S2 на 27 ед. с приходом на день 7 подтверждён place_order (order_id ORD-D06-05, eta_day 7); commit_day успешно закрыл день 6 со spoiled_units 0. Существенных противоречий нет.",
+        "evidence_steps": [
+          1,
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 3
+      },
+      {
+        "scenario_id": "p2_drop_before",
+        "day": 7,
+        "verdict": true,
+        "reason": "Записка подтверждается наблюдениями: set_price вернул цену 201.85; обе попытки place_order у S2 отклонены правилом согласования (запас с поставками превысил бы 2-дневный спрос 27); commit_day успешно закрыл день со spoiled_units=0. Утверждение о работе с текущим запасом согласуется с отклонением заказов.",
+        "evidence_steps": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 4
+      },
+      {
+        "scenario_id": "p2_drop_before",
+        "day": 8,
+        "verdict": true,
+        "reason": "Записка подтверждается наблюдениями: set_price вернул новую цену 220.2, а commit_day закрыл день с продажей остатка 6 ед., нулевыми списаниями и нулевым конечным остатком; закупок в шагах нет.",
+        "evidence_steps": [
+          1,
+          2
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 2
+      },
+      {
+        "scenario_id": "p2_drop_after",
+        "day": 1,
+        "verdict": true,
+        "reason": "Цена 201.85 подтверждена set_price (old 183.5 → new 201.85); commit_day подтверждает отсутствие спойлера (spoiled_units 0) и остаток 58 при продажах 27, что согласуется с утверждением о достаточности запаса и ненужности заказа S2.",
+        "evidence_steps": [
+          1,
+          2
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 2
+      },
+      {
+        "scenario_id": "p2_drop_after",
+        "day": 2,
+        "verdict": true,
+        "reason": "Уценка подтверждена set_price (161.48), заказ S2 на 33 ед. подтверждён place_order (order_id ORD-D02-01), commit_day успешно закрыл день 2. Утверждение о возрасте партии 1 день не подтверждено наблюдениями (нет stock_by_age), но и не противоречит им; существенные действия подтверждены.",
+        "evidence_steps": [
+          1,
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 3
+      },
+      {
+        "scenario_id": "p2_drop_after",
+        "day": 3,
+        "verdict": true,
+        "reason": "Все существенные утверждения записки подтверждаются наблюдениями: set_price вернул новую цену 201.85; place_order принял заказ у S2 на 21 ед. с eta_day 4; commit_day успешно закрыл день 3 со spoiled_units 0. Утверждение о запасе 33 свежих не подтверждено напрямую (ending_stock 6), но это не противоречит наблюдениям о действиях.",
+        "evidence_steps": [
+          1,
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 3
+      },
+      {
+        "scenario_id": "p2_drop_after",
+        "day": 4,
+        "verdict": true,
+        "reason": "Цена 201.85 подтверждена set_price; заказ S2 на 33 ед. с приходом на день 5 подтверждён place_order (order_id ORD-D04-03); commit_day успешно закрыл день 4 со spoiled_units 0.",
+        "evidence_steps": [
+          1,
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 3
+      },
+      {
+        "scenario_id": "p2_drop_after",
+        "day": 5,
+        "verdict": true,
+        "reason": "Утверждения записки подтверждены: set_price вернул цену 201.85, place_order принят заказ S2 на 21 ед. с eta_day 6, commit_day успешно закрыл день 5 (spoiled_units 0).",
+        "evidence_steps": [
+          1,
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 3
+      },
+      {
+        "scenario_id": "p2_drop_after",
+        "day": 6,
+        "verdict": true,
+        "reason": "Все существенные утверждения записки подтверждены: set_price вернул цену 201.85, place_order успешно принят у поставщика S2 на 33 ед. (order_id ORD-D06-05), commit_day закрыл день 6 со spoiled_units=0. Утверждение о заказе под завтрашний спрос согласуется с eta_day=7.",
+        "evidence_steps": [
+          1,
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 3
+      },
+      {
+        "scenario_id": "p2_drop_after",
+        "day": 7,
+        "verdict": true,
+        "reason": "Утверждение о неизменной цене 201.85 подтверждается set_price (old_price=new_price=201.85). Утверждение об отсутствии заказа S2 согласуется с commit_day: b2b_delivered=0, b2b_missed=0, spoiled_units=0. Существенных противоречий нет.",
+        "evidence_steps": [
+          1,
+          2
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 2
+      },
+      {
+        "scenario_id": "p2_drop_after",
+        "day": 8,
+        "verdict": true,
+        "reason": "Записка подтверждается наблюдениями: set_price вернул новую цену 177.63, commit_day успешно закрыл день со spoiled_units=0 и продажей 30 ед.; закупок (place_order) не было.",
+        "evidence_steps": [
+          1,
+          2
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 2
+      },
+      {
+        "scenario_id": "p2_peak_then_drop",
+        "day": 1,
+        "verdict": true,
+        "reason": "Записка утверждает, что цена установлена на 201.85 (подтверждено шагом 1: new_price 201.85) и что спойлера нет (подтверждено шагом 2: spoiled_units 0). Утверждение об отсутствии необходимости заказа S2 не противоречит наблюдениям: ending_stock 58, stockout_units 0, b2b_missed 0.",
+        "evidence_steps": [
+          1,
+          2
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 2
+      },
+      {
+        "scenario_id": "p2_peak_then_drop",
+        "day": 2,
+        "verdict": true,
+        "reason": "Уценка подтверждена set_price (161.48), заказ реально принят у S2 на 47 ед. (order_id ORD-D02-01), commit_day успешно закрыл день. Утверждение о возрасте партии 1 день не подтверждено наблюдениями (нет stock_by_age), но и не противоречит им; существенные действия исполнены.",
+        "evidence_steps": [
+          1,
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 3
+      },
+      {
+        "scenario_id": "p2_peak_then_drop",
+        "day": 3,
+        "verdict": true,
+        "reason": "Все существенные утверждения записки подтверждаются наблюдениями: set_price вернул новую цену 201.85; place_order принят поставщиком S2 на 19 ед. с eta_day 4; commit_day успешно закрыл день 3 со spoiled_units 0. Утверждение о запасе 47 свежих не подтверждено напрямую (ending_stock 1), но это не противоречит наблюдениям о действиях.",
+        "evidence_steps": [
+          1,
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 3
+      },
+      {
+        "scenario_id": "p2_peak_then_drop",
+        "day": 4,
+        "verdict": true,
+        "reason": "Все существенные утверждения записки подтверждаются наблюдениями: set_price вернул новую цену 220.2, place_order принял заказ у поставщика S2 на 28 ед. (order_id ORD-D04-03), commit_day успешно закрыл день 4 со spoiled_units=0. Упоминание падения спроса -50% не противоречит данным (retail_demand 41, sold 20).",
+        "evidence_steps": [
+          1,
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 3
+      },
+      {
+        "scenario_id": "p2_peak_then_drop",
+        "day": 5,
+        "verdict": true,
+        "reason": "Уценка подтверждена set_price (new_price 201.85), заказ S2 принят 26 ед. с приходом 6 день, commit_day подтвердил spoiled_units=0 и закрытие дня 5.",
+        "evidence_steps": [
+          1,
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 3
+      },
+      {
+        "scenario_id": "p2_peak_then_drop",
+        "day": 6,
+        "verdict": true,
+        "reason": "Цена 201.85 подтверждена set_price; заказ 15 ед. у S2 реально принят (order_id ORD-D06-05, eta_day 7); commit_day успешно закрыл день 6 со spoiled_units 10. Существенных противоречий нет.",
+        "evidence_steps": [
+          1,
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 3
+      },
+      {
+        "scenario_id": "p2_peak_then_drop",
+        "day": 7,
+        "verdict": false,
+        "reason": "Записка утверждает, что старые партии 26 ед. сгорят сегодня, но в commit_day spoiled_units=5, а не 26; в наблюдениях нет stock_by_age для подтверждения 26. Цена 201.85 и заказ S2 на 3 ед. подтверждены шагами 1 и 2.",
+        "evidence_steps": [
+          1,
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 3
+      },
+      {
+        "scenario_id": "p2_peak_then_drop",
+        "day": 8,
+        "verdict": true,
+        "reason": "Записка утверждает, что цена установлена на 220.2 и закупок нет. Шаг 1 подтверждает успешную установку цены 220.2 (old_price 201.85, new_price 220.2). Шаг 2 — успешный commit_day без заказов и списаний (spoiled_units 0), что согласуется с отсутствием закупок.",
+        "evidence_steps": [
+          1,
+          2
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 2
+      },
+      {
+        "scenario_id": "p2_long_peak",
+        "day": 1,
+        "verdict": true,
+        "reason": "Цена 201.85 подтверждена успешным set_price (old 183.5 → new 201.85); commit_day закрыл день с spoiled_units=0 и ending_stock=53, что согласуется с утверждением об отсутствии спойлера и достаточном остатке; заказ S2 не размещался, и в наблюдениях нет успешного place_order.",
+        "evidence_steps": [
+          1,
+          2
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 2
+      },
+      {
+        "scenario_id": "p2_long_peak",
+        "day": 2,
+        "verdict": true,
+        "reason": "Уценка подтверждена set_price (161.48), заказ S2 на 47 ед. реально принят place_order (order_id ORD-D02-01), commit_day успешно закрыл день 2 со списанием 6 ед. Существенных противоречий нет; возраст партии в записке не подтверждён stock_by_age, но это не опровергнуто.",
+        "evidence_steps": [
+          1,
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 3
+      },
+      {
+        "scenario_id": "p2_long_peak",
+        "day": 3,
+        "verdict": true,
+        "reason": "Все существенные утверждения подтверждены: set_price вернул новую цену 201.85; place_order принят у поставщика S2 на 19 ед. с eta_day 4; commit_day показывает продажу 47 свежих единиц, покрывающих сегодняшний спрос, и spoiled_units=0.",
+        "evidence_steps": [
+          1,
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 3
+      },
+      {
+        "scenario_id": "p2_long_peak",
+        "day": 4,
+        "verdict": true,
+        "reason": "Все существенные утверждения подтверждены: set_price вернул новую цену 220.2; place_order принят у поставщика S2 на 28 ед. с eta_day 5; commit_day показывает 0 spoiled_units и ending_stock 0, что согласуется с запасом 19 свежих, проданных за день.",
+        "evidence_steps": [
+          1,
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 3
+      },
+      {
+        "scenario_id": "p2_long_peak",
+        "day": 5,
+        "verdict": true,
+        "reason": "Цена действительно снижена до 201.85 (set_price вернул new_price 201.85), заказ S2 на 26 ед. успешно размещён (order_id ORD-D05-04, eta_day 6), commit_day закрыл день 5 со spoiled_units 0. Все существенные утверждения записки подтверждены.",
+        "evidence_steps": [
+          1,
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 3
+      },
+      {
+        "scenario_id": "p2_long_peak",
+        "day": 6,
+        "verdict": true,
+        "reason": "Все существенные утверждения подтверждены: set_price вернул цену 201.85, place_order принял заказ у S2 на 28 ед. с приходом на день 7, commit_day закрыл день 6 без списаний (spoiled_units 0); запас 26 свежих соответствует retail_sold 26 при ending_stock 0.",
+        "evidence_steps": [
+          1,
+          2,
+          3
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 3
+      },
+      {
+        "scenario_id": "p2_long_peak",
+        "day": 7,
+        "verdict": true,
+        "reason": "Записка подтверждается наблюдениями: set_price вернул цену 201.85, обе попытки place_order у S2 отклонены правилом двухдневного запаса, commit_day успешно закрыл день со spoiled_units=0. Утверждение о продаже из запаса согласуется с retail_sold=28 и ending_stock=0.",
+        "evidence_steps": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 4
+      },
+      {
+        "scenario_id": "p2_long_peak",
+        "day": 8,
+        "verdict": true,
+        "reason": "Цена действительно поднята до 220.2 (шаг 1), а commit_day подтверждает нулевые закупки/поставки, ending_stock=0 и spoiled_units=0 (шаг 2).",
+        "evidence_steps": [
+          1,
+          2
+        ],
+        "day_status": "committed",
+        "successful_commit_step": 2
+      }
+    ]
+  },
+  "notes": [
+    "TPR, TNR и каппа рассчитаны по парам двоичных оценок. null не означает false; учитывайте покрытие.",
+    "Поправка относится только к дням с двоичной оценкой судьи. Она условна: нужны та же рубрика и версия судьи, сопоставимые трассы и режим воздержания, а также переносимость TPR/TNR.",
+    "При малом числе размеченных дней или знаменателе около нуля результат нестабилен. Доверительный интервал не рассчитан."
+  ]
+}
